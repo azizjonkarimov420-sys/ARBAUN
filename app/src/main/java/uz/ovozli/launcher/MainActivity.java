@@ -127,26 +127,28 @@ public class MainActivity extends Activity {
         View spacer1 = new View(this);
         root.addView(spacer1, new LinearLayout.LayoutParams(1, 0, 1f));
 
-        Button mic = new Button(this);
-        mic.setText("🎤");
-        mic.setTextSize(TypedValue.COMPLEX_UNIT_SP, 64);
-        GradientDrawable circle = new GradientDrawable();
-        circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(Color.parseColor("#1E88E5"));
-        circle.setStroke(dp(4), Color.WHITE);
-        mic.setBackground(circle);
-        LinearLayout.LayoutParams micLp = new LinearLayout.LayoutParams(dp(200), dp(200));
-        micLp.gravity = Gravity.CENTER_HORIZONTAL;
-        root.addView(mic, micLp);
-        mic.setOnClickListener(v -> startListening());
-        mic.setOnLongClickListener(v -> { chooseLanguage(); return true; });
+        // Kichkina mikrofon — oddiy ilova ikonkasiga o'xshab, pastki o'ng burchakda
+        LinearLayout micBox = new LinearLayout(this);
+        micBox.setOrientation(LinearLayout.VERTICAL);
+        micBox.setGravity(Gravity.CENTER_HORIZONTAL);
+        ImageView mic = new ImageView(this);
+        mic.setImageResource(R.drawable.ic_launcher);
+        micBox.addView(mic, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        TextView micLabel = new TextView(this);
+        micLabel.setText("Ovoz");
+        micLabel.setTextColor(Color.WHITE);
+        micLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        micLabel.setGravity(Gravity.CENTER);
+        micBox.addView(micLabel);
+        micBox.setOnClickListener(v -> startListening());
+        micBox.setOnLongClickListener(v -> { chooseLanguage(); return true; });
 
         status = new TextView(this);
         status.setTextColor(Color.WHITE);
         status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         status.setGravity(Gravity.CENTER);
         status.setPadding(0, dp(20), 0, 0);
-        status.setText("Mikrofonni bosing va ayting:\n\"kamera\", \"zvonok\", \"o'yin\", \"telegram\"...");
+        status.setText("Pastdagi 🎤 Ovoz belgisini bosing va ayting:\n\"kamera\", \"zvonok\", \"o'yin\", \"telegram\"...");
         root.addView(status);
 
         View spacer2 = new View(this);
@@ -157,7 +159,7 @@ public class MainActivity extends Activity {
         bottom.setGravity(Gravity.CENTER);
 
         Button allBtn = makeButton("☰  Hamma ilovalar");
-        allBtn.setOnClickListener(v -> showAppGrid("Hamma ilovalar", apps, true));
+        allBtn.setOnClickListener(v -> showAppGrid("Hamma ilovalar", apps, false));
         bottom.addView(allBtn, new LinearLayout.LayoutParams(0, dp(52), 1f));
 
         setDefaultBtn = makeButton("🏠  Asosiy ekran qilish");
@@ -165,6 +167,10 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams sdLp = new LinearLayout.LayoutParams(0, dp(52), 1f);
         sdLp.leftMargin = dp(10);
         bottom.addView(setDefaultBtn, sdLp);
+
+        LinearLayout.LayoutParams micBoxLp = new LinearLayout.LayoutParams(dp(72), ViewGroup.LayoutParams.WRAP_CONTENT);
+        micBoxLp.leftMargin = dp(10);
+        bottom.addView(micBox, micBoxLp);
 
         root.addView(bottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -464,14 +470,14 @@ public class MainActivity extends Activity {
     private void runCommand(int cmd) {
         switch (cmd) {
             case CMD_ALL:
-                showAppGrid("Hamma ilovalar", apps, true);
+                showAppGrid("Hamma ilovalar", apps, false);
                 break;
             case CMD_GAMES:
                 List<AppItem> games = new ArrayList<>();
                 for (AppItem a : apps) if (a.game) games.add(a);
                 if (games.isEmpty()) {
-                    toast("O'yin topilmadi — hamma ilovalar ko'rsatildi");
-                    showAppGrid("Hamma ilovalar", apps, true);
+                    toast("Topilmadi");
+                    showAppGrid("Hamma ilovalar", apps, false);
                 } else if (games.size() == 1) {
                     launch(games.get(0));
                 } else {
@@ -566,7 +572,7 @@ public class MainActivity extends Activity {
         box.setPadding(dp(12), dp(24), dp(12), dp(12));
 
         TextView t = new TextView(this);
-        t.setText(title + "  (" + source.size() + ")");
+        t.setText("ARBAUN");
         t.setTextColor(Color.WHITE);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         t.setTypeface(Typeface.DEFAULT_BOLD);
@@ -659,7 +665,7 @@ public class MainActivity extends Activity {
             tv = cell.findViewById(2);
             AppItem a = list.get(pos);
             iv.setImageDrawable(iconOf(a));
-            tv.setText(a.label);
+            tv.setText("ARBAUN");
             return cell;
         }
     }
